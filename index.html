@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0284c7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MedVibe">
+<title>MedVibe — Medication Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   CSS VARIABLES
+══════════════════════════════════════════ */
+:root{
+  --bg:#f8fafc;--bg2:#ffffff;--bg3:#f1f5f9;--card:#ffffff;
+  --border:#e2e8f0;--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --blue:#0284c7;--blue-light:#e0f2fe;--blue-dark:#0369a1;
+  --green:#10b981;--green-light:#d1fae5;
+  --red:#ef4444;--red-light:#fee2e2;
+  --amber:#f59e0b;--amber-light:#fef3c7;
+  --purple:#8b5cf6;--purple-light:#ede9fe;
+  --teal:#0d9488;--teal-light:#ccfbf1;
+  --rose:#f43f5e;--rose-light:#ffe4e6;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 20px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.12),0 4px 16px rgba(0,0,0,.06);
+  --radius:20px;--radius-sm:12px;
+  --nav-h:76px;--safe-bottom:env(safe-area-inset-bottom,0px);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--bg2:#111827;--bg3:#1e293b;--card:#1a2332;
+  --border:#2d3f55;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --blue-light:#0c2d4e;--green-light:#052e1c;--red-light:#2d0a0a;
+  --amber-light:#2d1f00;--purple-light:#1e1333;--teal-light:#042f2e;
+  --rose-light:#3b0f1c;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2);
+  --shadow:0 4px 20px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.2);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.5),0 4px 16px rgba(0,0,0,.3);
+}
+
+/* ══════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100%;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  transition:background var(--transition),color var(--transition);
+  padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px)}
+input,select,textarea,button{font-family:inherit}
+img{max-width:100%}
+a{text-decoration:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+.header{position:sticky;top:0;z-index:100;background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:background var(--transition),border-color var(--transition)}
+.header-logo{display:flex;align-items:center;gap:10px;flex:1}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#0284c7,#0ea5e9);border-radius:11px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(2,132,199,.35)}
+.logo-icon svg{width:20px;height:20px;fill:white}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;color:var(--blue);letter-spacing:-.5px}
+.logo-sub{font-size:.7rem;color:var(--text3);font-weight:400;line-height:1;margin-top:-1px}
+.header-streak{display:flex;align-items:center;gap:6px;background:var(--amber-light);border-radius:20px;padding:6px 12px;transition:background var(--transition)}
+.streak-flame{font-size:1.1rem}.streak-count{font-size:.85rem;font-weight:700;color:var(--amber)}
+.streak-label{font-size:.7rem;color:var(--text2);font-weight:500}
+.header-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border:none;cursor:pointer;background:var(--bg3);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all var(--transition)}
+.icon-btn:hover{background:var(--border);color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ══════════════════════════════════════════
+   SUB-PAGE HEADER
+══════════════════════════════════════════ */
+.sub-header{display:flex;align-items:center;gap:12px;padding:16px 16px 0;margin-bottom:4px}
+.back-btn{width:38px;height:38px;border:none;cursor:pointer;background:var(--bg3);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:var(--text2);
+  transition:all var(--transition);flex-shrink:0}
+.back-btn:hover{background:var(--blue-light);color:var(--blue)}
+.back-btn svg{width:20px;height:20px}
+.sub-header-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--text);flex:1}
+
+/* ══════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════ */
+.page{display:none;padding:20px 16px;animation:fadeUp .3s ease}
+.page.active{display:block}
+.page.subpage{padding-top:8px}
+.page.rx-view-page{padding:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════
+   SECTION TITLES
+══════════════════════════════════════════ */
+.section-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title .badge{font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:600;
+  background:var(--blue-light);color:var(--blue);border-radius:20px;padding:2px 8px}
+
+/* ══════════════════════════════════════════
+   HERO SUMMARY
+══════════════════════════════════════════ */
+.hero-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.summary-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);
+  padding:16px;text-align:center;box-shadow:var(--shadow-sm);transition:all var(--transition)}
+.summary-card .s-icon{font-size:1.6rem;margin-bottom:4px}
+.summary-card .s-num{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blue);line-height:1}
+.summary-card .s-label{font-size:.72rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+
+/* ══════════════════════════════════════════
+   MED CARDS
+══════════════════════════════════════════ */
+.med-cards{display:flex;flex-direction:column;gap:14px}
+.med-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);overflow:hidden;transition:all var(--transition)}
+.med-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.med-card-top{display:flex;align-items:flex-start;gap:14px;padding:16px}
+.med-icon-wrap{width:48px;height:48px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.med-icon-wrap.blue{background:var(--blue-light)}.med-icon-wrap.green{background:var(--green-light)}
+.med-icon-wrap.amber{background:var(--amber-light)}.med-icon-wrap.red{background:var(--red-light)}
+.med-icon-wrap.purple{background:var(--purple-light)}
+.med-info{flex:1;min-width:0}
+.med-name{font-weight:700;font-size:1rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.med-meta-row{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.med-disease{font-size:.78rem;color:var(--text3);font-weight:500}
+.med-type-badge{display:inline-flex;align-items:center;border-radius:6px;padding:2px 7px;font-size:.68rem;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.med-type-badge.allopathy{background:var(--blue-light);color:var(--blue)}
+.med-type-badge.antibiotics{background:var(--red-light);color:var(--red)}
+.med-type-badge.homeopathy{background:var(--green-light);color:var(--green)}
+.med-type-badge.ayurvedic{background:var(--amber-light);color:var(--amber)}
+.med-type-badge.other{background:var(--purple-light);color:var(--purple)}
+.med-time-row{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.med-time{display:inline-flex;align-items:center;gap:4px;background:var(--blue-light);color:var(--blue);
+  border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:600;transition:background var(--transition)}
+.med-time svg{width:11px;height:11px}
+.med-actions{display:flex;gap:6px;align-items:center}
+.med-action-btn{width:32px;height:32px;border:none;cursor:pointer;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--text2);transition:all var(--transition)}
+.med-action-btn:hover.edit{background:var(--blue-light);color:var(--blue)}
+.med-action-btn:hover.delete{background:var(--red-light);color:var(--red)}
+.med-action-btn svg{width:15px;height:15px}
+.med-card-doses{padding:0 16px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.dose-btn{display:flex;align-items:center;gap:6px;border:1.5px solid var(--border);background:var(--bg3);
+  border-radius:50px;padding:7px 14px;font-size:.82rem;font-weight:600;color:var(--text2);
+  cursor:pointer;transition:all .18s ease;white-space:nowrap}
+.dose-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.dose-btn.taken{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.dose-btn svg{width:14px;height:14px}
+.dose-btn .check-icon{display:none}.dose-btn.taken .check-icon{display:inline}.dose-btn.taken .pill-icon{display:none}
+
+.empty-state{text-align:center;padding:48px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty-state .e-icon{font-size:3rem}
+.empty-state .e-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text)}
+.empty-state .e-sub{font-size:.85rem;color:var(--text3);max-width:220px;line-height:1.5}
+.empty-state .e-btn{margin-top:8px;background:var(--blue);color:white;border:none;cursor:pointer;
+  border-radius:50px;padding:10px 24px;font-size:.9rem;font-weight:600;
+  display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(2,132,199,.35);transition:all var(--transition)}
+.empty-state .e-btn:hover{background:var(--blue-dark);transform:translateY(-1px)}
+
+.scanner-card{background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 100%);border-radius:var(--radius);padding:18px;
+  display:flex;align-items:center;gap:14px;margin-bottom:24px;cursor:pointer;
+  transition:all var(--transition);box-shadow:0 8px 24px rgba(2,132,199,.3)}
+.scanner-card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(2,132,199,.4)}
+.scanner-icon{font-size:2rem}
+.scanner-text .s-t{font-weight:700;color:white;font-size:.95rem}
+.scanner-text .s-s{font-size:.78rem;color:rgba(255,255,255,.75);margin-top:2px}
+.scanner-arrow{margin-left:auto;color:rgba(255,255,255,.7)}
+.scanner-arrow svg{width:20px;height:20px}
+#camera-input{display:none}
+
+/* ══════════════════════════════════════════
+   DICTIONARY
+══════════════════════════════════════════ */
+.search-wrap{position:relative;margin-bottom:16px}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text3)}
+.search-input{width:100%;padding:13px 14px 13px 42px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--card);color:var(--text);font-size:.9rem;font-family:'DM Sans',sans-serif;
+  transition:all var(--transition);outline:none}
+.search-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(2,132,199,.12)}
+.dict-list{display:flex;flex-direction:column;gap:10px}
+.dict-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all var(--transition);box-shadow:var(--shadow-sm)}
+.dict-card-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.dict-card-header:hover{background:var(--bg3)}
+.dict-med-icon{width:42px;height:42px;flex-shrink:0;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.dict-med-info{flex:1}
+.dict-med-name{font-weight:700;font-size:.95rem;color:var(--text)}
+.dict-med-cat{font-size:.75rem;color:var(--text3);margin-top:2px;font-weight:500}
+.dict-expand-icon{color:var(--text3);transition:transform .2s ease}
+.dict-expand-icon svg{width:18px;height:18px}
+.dict-card.expanded .dict-expand-icon{transform:rotate(180deg)}
+.dict-card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.dict-card.expanded .dict-card-body{display:block}
+.dict-section{margin-top:12px}
+.dict-section-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text3);margin-bottom:5px}
+.dict-section-content{font-size:.84rem;color:var(--text2);line-height:1.6}
+.dict-tag{display:inline-block;background:var(--blue-light);color:var(--blue);border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:600;margin:2px}
+.dict-tag.warn{background:var(--red-light);color:var(--red)}
+
+/* ══════════════════════════════════════════
+   PROFILE PAGE
+══════════════════════════════════════════ */
+.profile-top-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:16px;transition:all var(--transition)}
+.profile-top-card-hero{background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 60%,#38bdf8 100%);padding:24px 20px 20px;display:flex;flex-direction:column;align-items:center}
+.avatar-circle{width:76px;height:76px;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.5);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:10px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.avatar-name{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:white}
+.avatar-sub{font-size:.8rem;color:rgba(255,255,255,.75);margin-top:3px}
+.profile-vitals-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.vital-item{padding:14px 10px;text-align:center;border-right:1px solid var(--border)}
+.vital-item:last-child{border-right:none}
+.vital-val{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:var(--text);line-height:1}
+.vital-label{font-size:.68rem;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.vital-bmi-badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.65rem;font-weight:700;margin-top:4px}
+.vital-bmi-badge.underweight{background:var(--blue-light);color:var(--blue)}
+.vital-bmi-badge.normal{background:var(--green-light);color:var(--green)}
+.vital-bmi-badge.overweight{background:var(--amber-light);color:var(--amber)}
+.vital-bmi-badge.obese{background:var(--red-light);color:var(--red)}
+.profile-form-body{padding:16px 18px;border-top:1px solid var(--border)}
+
+/* LOWER BOXES */
+.lower-box{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:14px;overflow:hidden;transition:all var(--transition)}
+.lower-box-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.lower-box-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.lower-box-icon.blue{background:var(--blue-light)}.lower-box-icon.green{background:var(--green-light)}
+.lower-box-icon.amber{background:var(--amber-light)}.lower-box-icon.red{background:var(--red-light)}
+.lower-box-icon.purple{background:var(--purple-light)}.lower-box-icon.teal{background:var(--teal-light)}
+.lower-box-icon.rose{background:var(--rose-light)}
+.lower-box-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;color:var(--text)}
+.lower-box-sub{font-size:.72rem;color:var(--text3);margin-top:1px}
+.lower-box-body{padding:16px 18px}
+.lower-box-body.no-pad{padding:0}
+
+/* ══════════════════════════════════════════
+   SOS BUTTON (NEW)
+══════════════════════════════════════════ */
+.sos-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 20px;
+  background:linear-gradient(135deg,#dc2626,#ef4444);
+  color:white;border:none;border-radius:var(--radius-sm);
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;
+  cursor:pointer;letter-spacing:.2px;
+  box-shadow:0 6px 22px rgba(239,68,68,.45),0 2px 6px rgba(239,68,68,.2);
+  transition:all var(--transition);
+  animation:sosPulse 2.5s ease-in-out infinite;
+}
+.sos-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(239,68,68,.55)}
+.sos-btn:active{transform:scale(.98)}
+.sos-btn svg{width:22px;height:22px;flex-shrink:0}
+@keyframes sosPulse{
+  0%,100%{box-shadow:0 6px 22px rgba(239,68,68,.45),0 2px 6px rgba(239,68,68,.2)}
+  50%{box-shadow:0 6px 28px rgba(239,68,68,.7),0 0 0 6px rgba(239,68,68,.12)}
+}
+
+/* ══════════════════════════════════════════
+   LAB LINKS GALLERY (NEW)
+══════════════════════════════════════════ */
+.lab-gallery{
+  display:flex;gap:10px;overflow-x:auto;padding:14px 18px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.lab-gallery::-webkit-scrollbar{height:4px}
+.lab-gallery::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.lab-card{
+  flex-shrink:0;
+  width:100px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:8px;padding:14px 8px 12px;
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  text-decoration:none;
+  transition:all var(--transition);
+  box-shadow:var(--shadow-sm);
+  cursor:pointer;
+}
+.lab-card:hover{
+  border-color:var(--blue);
+  background:var(--blue-light);
+  transform:translateY(-2px);
+  box-shadow:var(--shadow);
+}
+.lab-card-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue-light),#bae6fd);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+  box-shadow:0 2px 8px rgba(2,132,199,.15);
+}
+[data-theme="dark"] .lab-card:hover .lab-card-icon{background:var(--blue);color:white}
+.lab-card-name{
+  font-size:.62rem;font-weight:700;color:var(--text);
+  text-align:center;line-height:1.3;
+  white-space:normal;word-break:break-word;
+}
+.lab-card:hover .lab-card-name{color:var(--blue)}
+.lab-ext-icon{
+  font-size:.55rem;color:var(--text3);
+  display:flex;align-items:center;gap:2px;
+}
+
+/* ══════════════════════════════════════════
+   PRESCRIPTION VAULT
+══════════════════════════════════════════ */
+.vault-gallery{display:flex;gap:10px;overflow-x:auto;padding:14px 18px;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;-webkit-overflow-scrolling:touch}
+.vault-gallery::-webkit-scrollbar{height:4px}
+.vault-gallery::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.vault-thumb{position:relative;flex-shrink:0;width:92px;border-radius:var(--radius-sm);overflow:hidden;
+  border:1.5px solid var(--border);cursor:pointer;transition:all var(--transition);background:var(--bg3)}
+.vault-thumb:hover{transform:scale(1.03);box-shadow:var(--shadow)}
+.vault-thumb-img{width:100%;height:80px;object-fit:cover;display:block}
+.vault-thumb-meta{padding:6px 6px 8px;background:var(--card);border-top:1px solid var(--border)}
+.vault-thumb-name{font-size:.62rem;font-weight:700;color:var(--text);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.vault-thumb-date{font-size:.58rem;color:var(--text3);margin-top:1px;display:block}
+.vault-thumb-delete{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;
+  background:rgba(239,68,68,.9);color:white;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;
+  opacity:0;transition:opacity .15s ease;z-index:2}
+.vault-thumb:hover .vault-thumb-delete{opacity:1}
+.vault-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;width:100%;text-align:center}
+.vault-empty .ve-icon{font-size:2rem}
+.vault-empty .ve-text{font-size:.8rem;color:var(--text3)}
+
+/* ══════════════════════════════════════════
+   PRESCRIPTION DETAIL VIEW
+══════════════════════════════════════════ */
+.rx-view-header{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.rx-image-frame{margin:16px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);
+  background:var(--bg3);box-shadow:var(--shadow);min-height:240px;display:flex;align-items:center;justify-content:center}
+.rx-image-frame img{width:100%;max-height:55vh;object-fit:contain;display:block}
+.rx-detail-body{padding:0 16px 16px}
+.rx-detail-doc{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.rx-detail-doc-icon{width:36px;height:36px;border-radius:10px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.rx-detail-date{font-size:.78rem;color:var(--text3);margin-bottom:14px;margin-left:0}
+.rx-notes-block{background:var(--bg3);border-radius:var(--radius-sm);border-left:3px solid var(--blue);padding:14px 16px}
+.rx-notes-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--blue);margin-bottom:6px}
+.rx-notes-text{font-size:.88rem;color:var(--text2);line-height:1.65}
+
+/* ══════════════════════════════════════════
+   CONTACTS PAGE
+══════════════════════════════════════════ */
+.contacts-divider{display:flex;align-items:center;gap:12px;margin:20px 0 16px}
+.contacts-divider-line{flex:1;height:1px;background:var(--border)}
+.contacts-divider-label{font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--text3);white-space:nowrap;
+  padding:3px 10px;background:var(--bg3);border-radius:20px;border:1px solid var(--border)}
+
+/* NEARBY SERVICES BUTTON (NEW) */
+.nearby-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:14px 20px;
+  background:linear-gradient(135deg,#0d9488,#14b8a6);
+  color:white;border:none;border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  box-shadow:0 6px 20px rgba(13,148,136,.35);
+  transition:all var(--transition);
+  margin-bottom:20px;
+}
+.nearby-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(13,148,136,.5)}
+.nearby-btn svg{width:20px;height:20px;flex-shrink:0}
+
+.contact-card{background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border);
+  box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:10px;transition:all var(--transition)}
+.contact-card:hover{box-shadow:var(--shadow)}
+.contact-card-main{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;position:relative}
+.contact-avatar{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.contact-avatar.doctor{background:var(--blue-light)}
+.contact-avatar.emergency{background:var(--red-light)}
+.contact-avatar.fire{background:var(--amber-light)}
+.contact-avatar.police{background:var(--purple-light)}
+.contact-avatar.other-em{background:var(--teal-light)}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-weight:700;font-size:.95rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-specialty{font-size:.76rem;color:var(--text3);margin-top:2px}
+.contact-phone{font-size:.8rem;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:4px;margin-top:4px}
+.contact-phone svg{width:12px;height:12px}
+.contact-chevron{color:var(--text3);transition:transform .2s ease}
+.contact-chevron svg{width:16px;height:16px}
+.contact-card.expanded .contact-chevron{transform:rotate(180deg)}
+.contact-actions-sheet{display:none;border-top:1px solid var(--border);background:var(--bg3);padding:8px 12px;gap:8px;flex-wrap:wrap}
+.contact-card.expanded .contact-actions-sheet{display:flex}
+.contact-action{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:50px;
+  border:1.5px solid var(--border);background:var(--card);font-size:.82rem;font-weight:700;
+  cursor:pointer;color:var(--text2);transition:all var(--transition);text-decoration:none;font-family:'DM Sans',sans-serif}
+.contact-action.call{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.contact-action.call:hover{background:var(--green);color:white}
+.contact-action.edit-a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.contact-action.del-a:hover{border-color:var(--red);color:var(--red);background:var(--red-light)}
+.contact-action svg{width:14px;height:14px}
+.emg-call-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:50px;
+  background:var(--red-light);color:var(--red);border:1.5px solid var(--red);
+  font-size:.8rem;font-weight:700;font-family:'DM Sans',sans-serif;text-decoration:none;flex-shrink:0;transition:all var(--transition)}
+.emg-call-pill:hover{background:var(--red);color:white}
+.emg-call-pill svg{width:13px;height:13px}
+
+/* ══════════════════════════════════════════
+   FORM STYLES
+══════════════════════════════════════════ */
+.form-section-title{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.7px;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.form-group:last-child{margin-bottom:0}
+.form-label{font-size:.78rem;font-weight:600;color:var(--text2)}
+.form-input,.form-select,.form-textarea{
+  padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--bg3);color:var(--text);font-size:.88rem;
+  font-family:'DM Sans',sans-serif;transition:all var(--transition);outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px rgba(2,132,199,.1)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.form-textarea{resize:vertical;min-height:70px}
+.bmi-row{display:flex;align-items:center;justify-content:space-between;padding:12px 13px;background:var(--bg3);border-radius:var(--radius-sm);border:1.5px solid var(--border)}
+.bmi-num{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--blue)}
+.bmi-status-pill{font-size:.78rem;font-weight:700;border-radius:20px;padding:4px 12px}
+.bmi-status-pill.underweight{background:var(--blue-light);color:var(--blue)}
+.bmi-status-pill.normal{background:var(--green-light);color:var(--green)}
+.bmi-status-pill.overweight{background:var(--amber-light);color:var(--amber)}
+.bmi-status-pill.obese{background:var(--red-light);color:var(--red)}
+.action-btn{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);
+  color:var(--text);font-size:.9rem;font-weight:600;cursor:pointer;transition:all var(--transition);
+  text-align:left;box-shadow:var(--shadow-sm);font-family:'DM Sans',sans-serif;margin-bottom:10px}
+.action-btn:last-child{margin-bottom:0}
+.action-btn.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 14px rgba(2,132,199,.3)}
+.action-btn.primary:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 6px 20px rgba(2,132,199,.4)}
+.action-btn:hover:not(.primary):not(.danger){border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
+.action-btn svg{width:20px;height:20px;flex-shrink:0}
+.action-btn .btn-text{flex:1}
+.action-btn .btn-sub{font-size:.72rem;font-weight:400;opacity:.7;margin-top:1px}
+.action-btn.danger{color:var(--red);border-color:var(--red-light)}
+.action-btn.danger:hover{background:var(--red-light);color:var(--red);border-color:var(--red)}
+.action-btn .arrow-icon{color:var(--text3);margin-left:auto}
+.action-btn .arrow-icon svg{width:16px;height:16px}
+
+/* ══════════════════════════════════════════
+   SETTINGS PAGE
+══════════════════════════════════════════ */
+.ringtone-options{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.ringtone-opt{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;background:var(--card);transition:all var(--transition)}
+.ringtone-opt:hover,.ringtone-opt.selected{border-color:var(--blue);background:var(--blue-light)}
+.ringtone-opt-icon{font-size:1.6rem;flex-shrink:0}
+.ringtone-opt-info{flex:1}
+.ringtone-opt-name{font-weight:700;font-size:.92rem;color:var(--text)}
+.ringtone-opt-desc{font-size:.76rem;color:var(--text3);margin-top:2px}
+.ringtone-opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all var(--transition)}
+.ringtone-opt.selected .ringtone-opt-radio{border-color:var(--blue);background:var(--blue)}
+.ringtone-opt.selected .ringtone-opt-radio::after{content:'';width:8px;height:8px;background:white;border-radius:50%}
+.ringtone-play-btn{display:flex;align-items:center;gap:8px;padding:11px 18px;border:1.5px solid var(--blue);border-radius:50px;background:var(--blue-light);color:var(--blue);font-size:.85rem;font-weight:700;cursor:pointer;transition:all var(--transition);font-family:'DM Sans',sans-serif}
+.ringtone-play-btn:hover{background:var(--blue);color:white}
+.ringtone-play-btn svg{width:16px;height:16px}
+
+/* ══════════════════════════════════════════
+   BOTTOM NAV WITH FAB
+══════════════════════════════════════════ */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--bg2);
+  border-top:1px solid var(--border);display:flex;align-items:flex-end;
+  height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:background var(--transition),border-color var(--transition)}
+.nav-inner{width:100%;display:flex;align-items:flex-end;justify-content:space-around;
+  padding:0 8px;max-width:600px;margin:0 auto;height:var(--nav-h);position:relative}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;color:var(--text3);
+  font-size:.6rem;font-weight:600;letter-spacing:.3px;transition:all var(--transition);
+  text-transform:uppercase;border-radius:12px;height:100%}
+.nav-item:hover{color:var(--text2)}.nav-item.active{color:var(--blue)}
+.nav-item svg{width:22px;height:22px}
+.nav-item .nav-dot{width:4px;height:4px;background:var(--blue);border-radius:50%;opacity:0;transition:opacity var(--transition)}
+.nav-item.active .nav-dot{opacity:1}
+.nav-fab-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;position:relative;width:72px;margin-bottom:14px}
+.nav-fab{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#0ea5e9);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 22px rgba(2,132,199,.45),0 2px 6px rgba(2,132,199,.2);transition:all var(--transition)}
+.nav-fab:hover{transform:scale(1.09) translateY(-2px);box-shadow:0 10px 30px rgba(2,132,199,.55)}
+.nav-fab:active{transform:scale(.97)}
+.nav-fab svg{width:28px;height:28px;color:white;transition:transform .2s ease}
+.nav-fab:hover svg{transform:rotate(90deg)}
+.nav-fab-label{font-size:.58rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.3px;margin-top:4px}
+.nav-fab.contacts-mode{background:linear-gradient(135deg,#0d9488,#14b8a6);box-shadow:0 6px 22px rgba(13,148,136,.45),0 2px 6px rgba(13,148,136,.2)}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:500;
+  align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:28px 28px 0 0;width:100%;max-width:600px;
+  max-height:90vh;overflow-y:auto;padding:8px 20px 32px;
+  box-shadow:var(--shadow-lg);animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);transition:background var(--transition)}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:99px;margin:8px auto 20px}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--text);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.modal-body .form-group{margin-bottom:14px}
+.freq-options{display:flex;gap:8px;flex-wrap:wrap}
+.freq-opt{flex:1;min-width:80px;padding:10px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg3);color:var(--text2);text-align:center;cursor:pointer;font-size:.82rem;font-weight:600;font-family:'DM Sans',sans-serif;transition:all var(--transition)}
+.freq-opt:hover{border-color:var(--blue);color:var(--blue)}
+.freq-opt.selected{background:var(--blue);color:white;border-color:var(--blue)}
+.time-slots{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.time-slot{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm);border:1.5px solid var(--border)}
+.time-slot-label{font-size:.82rem;font-weight:600;color:var(--text2);min-width:60px}
+.time-slot input[type="time"]{flex:1;padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none}
+.time-slot input[type="time"]:focus{border-color:var(--blue)}
+.color-options{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.color-opt{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+.color-opt:hover{transform:scale(1.15)}.color-opt.selected{border-color:var(--text)}
+.color-opt.blue{background:#0284c7}.color-opt.green{background:#10b981}.color-opt.amber{background:#f59e0b}.color-opt.red{background:#ef4444}.color-opt.purple{background:#8b5cf6}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
+.btn-cancel{background:var(--bg3);color:var(--text2)}.btn-cancel:hover{background:var(--border)}
+.btn-save{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 14px rgba(2,132,199,.3)}
+.btn-save:hover{background:var(--blue-dark);transform:translateY(-1px)}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;width:calc(100% - 32px);max-width:380px}
+.toast{padding:12px 16px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:10px;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);box-shadow:var(--shadow-lg)}
+.toast.success{background:#10b981;color:white}.toast.error{background:#ef4444;color:white}
+.toast.info{background:var(--blue);color:white}.toast.alarm{background:var(--amber);color:white}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ══════════════════════════════════════════
+   ALARM OVERLAY
+══════════════════════════════════════════ */
+.alarm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:900;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.alarm-overlay.open{display:flex}
+.alarm-modal{background:var(--card);border-radius:var(--radius);padding:32px 24px;text-align:center;width:calc(100% - 40px);max-width:320px;box-shadow:var(--shadow-lg);animation:alarmPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes alarmPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.alarm-pulse{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#fb923c);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:2rem;animation:ringPulse 1s infinite}
+@keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}70%{box-shadow:0 0 0 18px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+.alarm-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:6px}
+.alarm-sub{font-size:.85rem;color:var(--text2);margin-bottom:24px}
+.alarm-dismiss{width:100%;padding:14px;background:var(--amber);color:white;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
+.alarm-dismiss:hover{background:#d97706}
+
+/* ══════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════ */
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}
+.hidden{display:none!important}.text-sm{font-size:.82rem;color:var(--text3)}
+@media(max-width:380px){.form-row{grid-template-columns:1fr}}
+@media(min-width:600px){
+  .page{max-width:600px;margin:0 auto}
+  .header{max-width:600px;margin:0 auto}
+  .sub-header{max-width:600px;margin:0 auto}
+  .bottom-nav{justify-content:center}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 2a1 1 0 000 2h1v1H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-3V4h1a1 1 0 000-2H9zm1 4h4a1 1 0 110 2H10a1 1 0 110-2zm0 5a1 1 0 011-1h2a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 01-1-1z"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">MedVibe</div>
+      <div class="logo-sub">Health Tracker</div>
+    </div>
+  </div>
+  <div class="header-streak">
+    <span class="streak-flame">🔥</span>
+    <span class="streak-count" id="streak-count">0</span>
+    <span class="streak-label">day streak</span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+      <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════
+     HOME PAGE
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero-summary">
+    <div class="summary-card">
+      <div class="s-icon">💊</div>
+      <div class="s-num" id="total-meds">0</div>
+      <div class="s-label">Medications</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-icon">✅</div>
+      <div class="s-num" id="taken-today">0</div>
+      <div class="s-label">Taken Today</div>
+    </div>
+  </div>
+
+  <label for="camera-input" class="scanner-card" role="button">
+    <div class="scanner-icon">📷</div>
+    <div class="scanner-text">
+      <div class="s-t">Scan Prescription</div>
+      <div class="s-s">Use camera to capture your script</div>
+    </div>
+    <div class="scanner-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </label>
+  <!-- Removed capture="environment" here -->
+  <input type="file" id="camera-input" accept="image/*" onchange="interceptScan(event,'home')">
+
+  <div class="section-title">
+    Today's Medications
+    <span class="badge" id="meds-count-badge">0</span>
+  </div>
+  <div class="med-cards" id="med-cards-container">
+    <div class="empty-state" id="empty-state">
+      <div class="e-icon">💊</div>
+      <div class="e-title">No Medications Yet</div>
+      <div class="e-sub">Tap the + button below to add your first medication reminder</div>
+      <button class="e-btn" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Medication
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     DICTIONARY PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-index">
+  <div class="section-title">Medicine Dictionary</div>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" type="search" placeholder="Search medicines…" id="dict-search" oninput="filterDict()">
+  </div>
+  <div class="dict-list" id="dict-list"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     CONTACTS PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-contacts">
+  <div class="section-title">
+    Emergency &amp; Contacts
+    <span class="badge" id="contacts-count-badge">0</span>
+  </div>
+
+  <!-- Unified search -->
+  <div class="search-wrap" style="margin-bottom:0">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" type="search" placeholder="Search contacts &amp; services…" id="contacts-search" oninput="filterContacts()">
+  </div>
+
+  <!-- Divider -->
+  <div class="contacts-divider">
+    <div class="contacts-divider-line"></div>
+    <span class="contacts-divider-label">Medical Help</span>
+    <div class="contacts-divider-line"></div>
+  </div>
+
+  <!-- Nearby Services Button -->
+  <a class="nearby-btn" href="https://www.google.com/maps/search/hospital+or+pharmacy+or+lab+near+me" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 1 8 8c0 5.25-8 13-8 13S4 15.25 4 10a8 8 0 0 1 8-8z"/></svg>
+    📍 Find Nearby Medical Services
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:auto;width:16px;height:16px;opacity:.75"><polyline points="9 18 15 12 9 6"/></svg>
+  </a>
+
+  <!-- My Doctors -->
+  <div class="section-title" style="font-size:.9rem;margin-bottom:10px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    My Doctors
+  </div>
+  <div id="doctors-list">
+    <div class="empty-state" id="doctors-empty" style="padding:24px 20px">
+      <div class="e-icon">👨‍⚕️</div>
+      <div class="e-title">No Doctors Saved</div>
+      <div class="e-sub">Tap the + button to add a doctor contact</div>
+    </div>
+  </div>
+
+  <!-- Emergency Services -->
+  <div class="section-title" style="font-size:.9rem;margin-bottom:10px;margin-top:8px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    Emergency Services
+  </div>
+  <div id="emergency-list"></div>
+</div>
+
+<!-- ══════════════════════════════════
+     PROFILE PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-profile">
+
+  <!-- Primary top card -->
+  <div class="profile-top-card">
+    <div class="profile-top-card-hero">
+      <div class="avatar-circle">👤</div>
+      <div class="avatar-name" id="profile-display-name">Your Name</div>
+      <div class="avatar-sub"  id="profile-display-sub">Medical ID</div>
+    </div>
+    <div class="profile-vitals-grid">
+      <div class="vital-item">
+        <div class="vital-val" id="vital-blood">—</div>
+        <div class="vital-label">Blood Group</div>
+      </div>
+      <div class="vital-item">
+        <div class="vital-val" id="vital-bmi">—</div>
+        <div class="vital-label">BMI</div>
+        <div class="vital-bmi-badge normal" id="vital-bmi-badge" style="display:none"></div>
+      </div>
+      <div class="vital-item">
+        <div class="vital-val" id="vital-hw">—</div>
+        <div class="vital-label">Ht / Wt</div>
+      </div>
+    </div>
+    <div class="profile-form-body">
+      <div class="form-section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Personal Information
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" id="p-name" placeholder="Enter your full name" oninput="saveProfile()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Height (cm)</label>
+          <input class="form-input" type="number" id="p-height" placeholder="175" oninput="saveProfile();calcBMI()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Weight (kg)</label>
+          <input class="form-input" type="number" id="p-weight" placeholder="70" oninput="saveProfile();calcBMI()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Blood Group</label>
+        <select class="form-select" id="p-blood" onchange="saveProfile()">
+          <option value="">Select blood group</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">BMI — Auto Calculated</label>
+        <div class="bmi-row">
+          <div><div class="text-sm">Body Mass Index</div><div class="bmi-num" id="bmi-value">—</div></div>
+          <div class="bmi-status-pill normal" id="bmi-status">Enter ht &amp; wt</div>
+        </div>
+      </div>
+      <div class="form-section-title" style="margin-top:14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Medical History
+      </div>
+      <div class="form-group">
+        <label class="form-label">Known Allergies</label>
+        <textarea class="form-textarea" id="p-allergies" placeholder="e.g. Penicillin, Peanuts, Dust…" oninput="saveProfile()"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Chronic Conditions</label>
+        <textarea class="form-textarea" id="p-conditions" placeholder="e.g. Diabetes Type 2, Hypertension…" oninput="saveProfile()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Box: Prescription Vault -->
+  <div class="lower-box">
+    <div class="lower-box-header">
+      <div class="lower-box-icon blue">🗂️</div>
+      <div>
+        <div class="lower-box-title">Prescription Vault</div>
+        <div class="lower-box-sub">Tap a card to view full details</div>
+      </div>
+      <label for="vault-camera-input" style="margin-left:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--blue-light);border-radius:10px;color:var(--blue);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </label>
+      <!-- Removed capture="environment" here -->
+      <input type="file" id="vault-camera-input" accept="image/*" style="display:none" onchange="interceptScan(event,'vault')">
+    </div>
+    <div class="lower-box-body no-pad">
+      <div class="vault-gallery" id="vault-gallery">
+        <div class="vault-empty" id="vault-empty">
+          <div class="ve-icon">📋</div>
+          <div class="ve-text">No prescriptions yet.<br>Scan one from Home or tap + above.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Box: Book Lab Tests (NEW) -->
+  <div class="lower-box">
+    <div class="lower-box-header">
+      <div class="lower-box-icon teal">🔬</div>
+      <div>
+        <div class="lower-box-title">Book Lab Tests Online</div>
+        <div class="lower-box-sub">Trusted diagnostic partners — tap to visit</div>
+      </div>
+    </div>
+    <div class="lower-box-body no-pad">
+      <div class="lab-gallery">
+        <a class="lab-card" href="https://www.apollodiagnostics.in/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🏥</div>
+          <div class="lab-card-name">Apollo Diagnostics</div>
+        </a>
+        <a class="lab-card" href="https://www.lalpathlabs.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🧪</div>
+          <div class="lab-card-name">Dr. Lal PathLabs</div>
+        </a>
+        <a class="lab-card" href="https://www.1mg.com/labs" target="_blank" rel="noopener">
+          <div class="lab-card-icon">💊</div>
+          <div class="lab-card-name">Tata 1mg Labs</div>
+        </a>
+        <a class="lab-card" href="https://pharmeasy.in/diagnostics" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🩺</div>
+          <div class="lab-card-name">PharmEasy Diagnostics</div>
+        </a>
+        <a class="lab-card" href="https://www.metropolisindia.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🔭</div>
+          <div class="lab-card-name">Metropolis Healthcare</div>
+        </a>
+        <a class="lab-card" href="https://www.thyrocare.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🦋</div>
+          <div class="lab-card-name">Thyrocare</div>
+        </a>
+        <a class="lab-card" href="https://agilusdiagnostics.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🧬</div>
+          <div class="lab-card-name">Agilus Diagnostics</div>
+        </a>
+        <a class="lab-card" href="https://www.medall.in/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🏨</div>
+          <div class="lab-card-name">Medall</div>
+        </a>
+        <a class="lab-card" href="https://www.suburbandiagnostics.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">🏙️</div>
+          <div class="lab-card-name">Suburban Diagnostics</div>
+        </a>
+        <a class="lab-card" href="https://www.vijayadiagnostic.com/" target="_blank" rel="noopener">
+          <div class="lab-card-icon">⚕️</div>
+          <div class="lab-card-name">Vijaya Diagnostic</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Box: Quick Actions -->
+  <div class="lower-box">
+    <div class="lower-box-header">
+      <div class="lower-box-icon green">⚡</div>
+      <div><div class="lower-box-title">Quick Actions</div><div class="lower-box-sub">Export, share, and manage</div></div>
+    </div>
+    <div class="lower-box-body">
+      <button class="action-btn primary" onclick="shareProfile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <div class="btn-text">Share Medical ID<div class="btn-sub">Export via WhatsApp, SMS, or any app</div></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Lower Box: Preferences -->
+  <div class="lower-box">
+    <div class="lower-box-header">
+      <div class="lower-box-icon amber">⚙️</div>
+      <div><div class="lower-box-title">Preferences</div><div class="lower-box-sub">Alarm sounds &amp; app settings</div></div>
+    </div>
+    <div class="lower-box-body">
+      <button class="action-btn" onclick="openSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="btn-text">Alarm &amp; Ringtone Settings<div class="btn-sub">Choose and test your reminder sound</div></div>
+        <div class="arrow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Lower Box: SOS Alert -->
+  <div class="lower-box">
+    <div class="lower-box-header">
+      <div class="lower-box-icon rose">🚨</div>
+      <div>
+        <div class="lower-box-title">Emergency SOS</div>
+        <div class="lower-box-sub">Share your Medical ID instantly via WhatsApp</div>
+      </div>
+    </div>
+    <div class="lower-box-body">
+      <button class="sos-btn" onclick="sendSosAlert()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6 6l1.27-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        🚨 Send SOS Alert via WhatsApp
+      </button>
+      <p class="text-sm mt-8" style="text-align:center;line-height:1.5">Opens WhatsApp with your name, blood type, and active medications pre-filled. Choose a contact to send it to.</p>
+    </div>
+  </div>
+
+  <!-- Lower Box: Danger Zone -->
+  <div class="lower-box" style="margin-bottom:8px">
+    <div class="lower-box-header">
+      <div class="lower-box-icon red">⚠️</div>
+      <div><div class="lower-box-title">Danger Zone</div><div class="lower-box-sub">Irreversible actions</div></div>
+    </div>
+    <div class="lower-box-body">
+      <button class="action-btn danger" onclick="clearAllData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <div class="btn-text">Clear All Data<div class="btn-sub">Reset the entire app — cannot be undone</div></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PRESCRIPTION DETAIL VIEW
+══════════════════════════════════ -->
+<div class="page subpage rx-view-page" id="page-rx-view">
+  <div class="rx-view-header sub-header">
+    <button class="back-btn" onclick="closeRxView()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="sub-header-title" id="rx-view-title">Prescription</div>
+  </div>
+  <div class="rx-image-frame">
+    <img id="rx-view-img" src="" alt="Prescription image">
+  </div>
+  <div class="rx-detail-body">
+    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:4px">
+      <div class="rx-detail-doc-icon">🏥</div>
+      <div style="flex:1">
+        <h2 class="rx-detail-doc" id="rx-view-doc"></h2>
+        <div class="rx-detail-date" id="rx-view-date"></div>
+      </div>
+    </div>
+    <div class="rx-notes-block" id="rx-notes-wrap">
+      <div class="rx-notes-label">Notes</div>
+      <div class="rx-notes-text" id="rx-view-notes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SETTINGS SUB-PAGE
+══════════════════════════════════ -->
+<div class="page subpage" id="page-settings">
+  <div class="sub-header">
+    <button class="back-btn" onclick="closeSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="sub-header-title">Alarm &amp; Ringtone</div>
+  </div>
+  <div style="padding:16px 16px 0">
+    <div class="lower-box" style="margin-bottom:16px">
+      <div class="lower-box-header">
+        <div class="lower-box-icon amber">🔔</div>
+        <div><div class="lower-box-title">Choose Ringtone</div><div class="lower-box-sub">Plays when a medication reminder fires</div></div>
+      </div>
+      <div class="lower-box-body">
+        <div class="ringtone-options">
+          <div class="ringtone-opt selected" id="ropt-beep" onclick="selectRingtone('beep')">
+            <div class="ringtone-opt-icon">🔔</div>
+            <div class="ringtone-opt-info"><div class="ringtone-opt-name">Beep</div><div class="ringtone-opt-desc">Clean triple sine-wave alert — gentle &amp; clear</div></div>
+            <div class="ringtone-opt-radio"></div>
+          </div>
+          <div class="ringtone-opt" id="ropt-pulse" onclick="selectRingtone('pulse')">
+            <div class="ringtone-opt-icon">💫</div>
+            <div class="ringtone-opt-info"><div class="ringtone-opt-name">Pulse</div><div class="ringtone-opt-desc">Alternating square wave rhythm — distinctive &amp; steady</div></div>
+            <div class="ringtone-opt-radio"></div>
+          </div>
+          <div class="ringtone-opt" id="ropt-urgent" onclick="selectRingtone('urgent')">
+            <div class="ringtone-opt-icon">🚨</div>
+            <div class="ringtone-opt-info"><div class="ringtone-opt-name">Urgent</div><div class="ringtone-opt-desc">Ascending sawtooth wave — attention-grabbing &amp; bold</div></div>
+            <div class="ringtone-opt-radio"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lower-box">
+      <div class="lower-box-header">
+        <div class="lower-box-icon green">▶️</div>
+        <div><div class="lower-box-title">Preview &amp; Test</div><div class="lower-box-sub">Hear how your alarm will sound</div></div>
+      </div>
+      <div class="lower-box-body" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+        <p class="text-sm" style="line-height:1.6">The selected ringtone plays with vibration when a reminder fires. Test it here to confirm it's audible.</p>
+        <button class="ringtone-play-btn" onclick="testAlarm()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Play Selected Ringtone
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     BOTTOM NAVIGATION
+══════════════════════════════════ -->
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home<div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" id="nav-index" onclick="switchTab('index')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="6" x2="16" y2="6"/><line x1="12" y1="10" x2="16" y2="10"/></svg>
+      Index<div class="nav-dot"></div>
+    </button>
+    <div class="nav-fab-wrap">
+      <button class="nav-fab" id="nav-fab" onclick="handleFab()" title="Add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <span class="nav-fab-label" id="nav-fab-label">Add</span>
+    </div>
+    <button class="nav-item" id="nav-contacts" onclick="switchTab('contacts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6 6l1.27-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Contacts<div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile<div class="nav-dot"></div>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     ADD/EDIT MEDICATION MODAL
+══════════════════════════════════ -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title-text">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Medication
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Medication Name *</label>
+        <input class="form-input" type="text" id="m-name" placeholder="e.g. Paracetamol 500mg">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Condition / Disease</label>
+        <input class="form-input" type="text" id="m-disease" placeholder="e.g. Fever, Headache">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type of Medicine</label>
+        <select class="form-select" id="m-type">
+          <option value="allopathy">💊 Allopathy (General)</option>
+          <option value="antibiotics">🦠 Antibiotics</option>
+          <option value="homeopathy">🌿 Homeopathy</option>
+          <option value="ayurvedic">🌾 Ayurvedic</option>
+          <option value="other">✨ Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Frequency (doses per day)</label>
+        <div class="freq-options">
+          <button class="freq-opt selected" data-freq="1" onclick="selectFreq(1)">1x Daily</button>
+          <button class="freq-opt" data-freq="2" onclick="selectFreq(2)">2x Daily</button>
+          <button class="freq-opt" data-freq="3" onclick="selectFreq(3)">3x Daily</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reminder Time(s)</label>
+        <div class="time-slots" id="time-slots-container"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Card Colour</label>
+        <div class="color-options">
+          <div class="color-opt blue selected" data-color="blue" onclick="selectColor('blue')"><svg viewBox="0 0 24 24" fill="white" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="color-opt green"  data-color="green"  onclick="selectColor('green')"></div>
+          <div class="color-opt amber"  data-color="amber"  onclick="selectColor('amber')"></div>
+          <div class="color-opt red"    data-color="red"    onclick="selectColor('red')"></div>
+          <div class="color-opt purple" data-color="purple" onclick="selectColor('purple')"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <input class="form-input" type="text" id="m-notes" placeholder="e.g. Take with food">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-save"   onclick="saveMedication()">Save Medication</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRESCRIPTION METADATA MODAL -->
+<div class="modal-overlay" id="rx-meta-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Prescription Details
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Doctor / Hospital Name *</label>
+        <input class="form-input" type="text" id="rx-doc-name" placeholder="e.g. Enter doctor or hospital name">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Notes (optional)</label>
+        <textarea class="form-textarea" id="rx-notes-input" placeholder="e.g. Follow-up in 2 weeks, take with meals…"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="cancelRxMeta()">Cancel</button>
+      <button class="btn btn-save"   onclick="confirmRxMeta()">Save Prescription</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT CONTACT MODAL -->
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="contact-modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Add Doctor
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Doctor Name *</label>
+        <input class="form-input" type="text" id="c-name" placeholder="Enter doctor's full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number *</label>
+        <input class="form-input" type="tel" id="c-phone" placeholder="e.g. +91 98765 43210">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Specialty / Clinic Name</label>
+        <input class="form-input" type="text" id="c-specialty" placeholder="e.g. Cardiologist, City Heart Clinic">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeContactModal()">Cancel</button>
+      <button class="btn btn-save"   onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALARM OVERLAY -->
+<div class="alarm-overlay" id="alarm-overlay">
+  <div class="alarm-modal">
+    <div class="alarm-pulse">⏰</div>
+    <div class="alarm-title" id="alarm-med-name">Medication Reminder</div>
+    <div class="alarm-sub"   id="alarm-med-info">Time to take your medication</div>
+    <button class="alarm-dismiss" onclick="dismissAlarm()">Got It — Mark as Taken</button>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT ENGINE
+══════════════════════════════════ -->
+<script>
+/* ═════════════════════════════
+   STATE
+═════════════════════════════ */
+let state={
+  reminders:[],
+  profile:{name:'',height:'',weight:'',blood:'',allergies:'',conditions:'',ringtone:'beep'},
+  theme:'light',streak:0,lastStreakDate:'',takenDoses:{},
+  prescriptions:[],contacts:[],
+};
+let editingId=null,editingContactId=null;
+let currentFreq=1,currentColor='blue';
+let audioCtx=null,currentAlarmReminder=null,alarmInterval=null;
+let prevPage='profile';
+let pendingRxDataURL=null;
+let currentTab='home';
+
+const ICONS={blue:'💊',green:'🌿',amber:'⚡',red:'❤️',purple:'✨'};
+const MED_TYPE_LABELS={
+  allopathy:{label:'Allopathy',emoji:'💊'},antibiotics:{label:'Antibiotic',emoji:'🦠'},
+  homeopathy:{label:'Homeopathy',emoji:'🌿'},ayurvedic:{label:'Ayurvedic',emoji:'🌾'},
+  other:{label:'Other',emoji:'✨'}
+};
+
+/* ═════════════════════════════
+   PERSISTENCE
+═════════════════════════════ */
+function loadState(){
+  try{
+    const s=localStorage.getItem('medvibe_state');
+    if(s) state={...state,...JSON.parse(s)};
+    if(!state.prescriptions)state.prescriptions=[];
+    if(!state.contacts)state.contacts=[];
+  }catch(e){}
+}
+function saveState(){try{localStorage.setItem('medvibe_state',JSON.stringify(state));}catch(e){}}
+
+/* ═════════════════════════════
+   AUDIO
+═════════════════════════════ */
+function getAudioCtx(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+function playBeep(type='beep'){
+  try{
+    const ctx=getAudioCtx(),now=ctx.currentTime;
+    if(type==='beep'){
+      [0,.15,.3].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.4,now+d);g.gain.exponentialRampToValueAtTime(.001,now+d+.12);o.start(now+d);o.stop(now+d+.15);});
+    }else if(type==='pulse'){
+      for(let i=0;i<6;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='square';o.frequency.value=i%2===0?660:550;const t=now+i*.18;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start(t);o.stop(t+.18);}
+    }else if(type==='urgent'){
+      for(let i=0;i<8;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(400+i*80,now+i*.12);g.gain.setValueAtTime(.3,now+i*.12);g.gain.exponentialRampToValueAtTime(.001,now+i*.12+.1);o.start(now+i*.12);o.stop(now+i*.12+.12);}
+    }
+  }catch(e){console.warn('Audio:',e);}
+}
+function testAlarm(){const r=state.profile.ringtone||'beep';playBeep(r);vibrate([200,100,200]);showToast(`Playing "${r}" ringtone`,'info','🎵');}
+
+/* ═════════════════════════════
+   UTILITIES
+═════════════════════════════ */
+function vibrate(p){if(navigator.vibrate)navigator.vibrate(p||[300,100,300]);}
+function showToast(msg,type='info',icon=''){
+  const c=document.getElementById('toast-container'),t=document.createElement('div');
+  t.className=`toast ${type}`;const icons={success:'✅',error:'❌',info:'ℹ️',alarm:'🔔'};
+  t.innerHTML=`<span>${icon||icons[type]||'💬'}</span> ${msg}`;c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(-10px)';t.style.transition='all .3s ease';setTimeout(()=>t.remove(),300);},3000);
+}
+function escHtml(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+function formatTime(t){if(!t)return'—';const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;}
+function fmtDate(ts){return new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function truncate(s,n){return s&&s.length>n?s.slice(0,n)+'…':s;}
+
+/* ═════════════════════════════
+   THEME
+═════════════════════════════ */
+function applyTheme(t){
+  document.body.setAttribute('data-theme',t);
+  document.getElementById('theme-icon-moon').style.display=t==='dark'?'none':'';
+  document.getElementById('theme-icon-sun').style.display=t==='dark'?'':'none';
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#111827':'#0284c7';
+}
+function toggleTheme(){state.theme=state.theme==='light'?'dark':'light';applyTheme(state.theme);saveState();}
+
+/* ═════════════════════════════
+   NAVIGATION
+═════════════════════════════ */
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(`page-${tab}`).classList.add('active');
+  const navEl=document.getElementById(`nav-${tab}`);
+  if(navEl)navEl.classList.add('active');
+  updateFab(tab);
+  if(tab==='contacts')renderContacts();
+}
+function updateFab(tab){
+  const fab=document.getElementById('nav-fab');
+  const label=document.getElementById('nav-fab-label');
+  if(tab==='contacts'){fab.className='nav-fab contacts-mode';label.textContent='Add Doctor';}
+  else{fab.className='nav-fab';label.textContent='Add';}
+}
+function handleFab(){
+  if(currentTab==='contacts')openContactModal();
+  else openAddModal();
+}
+function openSettings(){
+  const active=document.querySelector('.page.active');
+  prevPage=active?active.id.replace('page-',''):'profile';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-settings').classList.add('active');
+  syncRingtoneUI();
+}
+function closeSettings(){switchTab(prevPage);}
+
+/* ═════════════════════════════
+   STREAK
+═════════════════════════════ */
+function updateStreakDisplay(){document.getElementById('streak-count').textContent=state.streak||0;}
+function incrementStreak(){
+  const today=new Date().toDateString();
+  if(state.lastStreakDate!==today){
+    const yesterday=new Date(Date.now()-86400000).toDateString();
+    state.streak=state.lastStreakDate===yesterday?(state.streak||0)+1:1;
+    state.lastStreakDate=today;
+    saveState();updateStreakDisplay();showToast(`🔥 ${state.streak} day streak!`,'success');
+  }
+}
+
+/* ═════════════════════════════
+   MEDICATION CRUD
+═════════════════════════════ */
+function openAddModal(id=null){
+  editingId=id;
+  const titleEl=document.getElementById('modal-title-text');
+  ['m-name','m-disease','m-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('m-type').value='allopathy';
+  currentFreq=1;currentColor='blue';
+  if(id){
+    const rem=state.reminders.find(r=>r.id===id);
+    if(rem){
+      document.getElementById('m-name').value=rem.name;
+      document.getElementById('m-disease').value=rem.disease||'';
+      document.getElementById('m-notes').value=rem.notes||'';
+      document.getElementById('m-type').value=rem.medType||'allopathy';
+      currentFreq=rem.freq;currentColor=rem.color||'blue';
+    }
+    titleEl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit Medication`;
+  }else{
+    titleEl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Medication`;
+  }
+  renderFreqOptions();renderColorOptions();renderTimeSlots(id);
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('add-modal').classList.remove('open');editingId=null;}
+document.getElementById('add-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+function selectFreq(n){currentFreq=n;renderFreqOptions();renderTimeSlots();}
+function renderFreqOptions(){document.querySelectorAll('.freq-opt').forEach(b=>b.classList.toggle('selected',parseInt(b.dataset.freq)===currentFreq));}
+function selectColor(c){currentColor=c;renderColorOptions();}
+function renderColorOptions(){
+  document.querySelectorAll('.color-opt').forEach(d=>{
+    const sel=d.dataset.color===currentColor;
+    d.classList.toggle('selected',sel);
+    d.innerHTML=sel?`<svg viewBox="0 0 24 24" fill="white" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>`:'';
+  });
+}
+function renderTimeSlots(editId=null){
+  const container=document.getElementById('time-slots-container');
+  container.innerHTML='';
+  const labels=['Morning','Afternoon','Evening'],defaults=['08:00','13:00','18:00'];
+  let existing=[];
+  if(editId){const rem=state.reminders.find(r=>r.id===editId);if(rem)existing=rem.times||[];}
+  for(let i=0;i<currentFreq;i++){
+    const slot=document.createElement('div');slot.className='time-slot';
+    slot.innerHTML=`<span class="time-slot-label">${labels[i]}</span><input type="time" id="time-slot-${i}" value="${existing[i]||defaults[i]}">`;
+    container.appendChild(slot);
+  }
+}
+function saveMedication(){
+  const name=document.getElementById('m-name').value.trim();
+  const disease=document.getElementById('m-disease').value.trim();
+  const notes=document.getElementById('m-notes').value.trim();
+  const medType=document.getElementById('m-type').value;
+  if(!name){showToast('Please enter a medication name','error');return;}
+  const times=[];
+  for(let i=0;i<currentFreq;i++){const el=document.getElementById(`time-slot-${i}`);if(el)times.push(el.value||'08:00');}
+  if(editingId){
+    const idx=state.reminders.findIndex(r=>r.id===editingId);
+    if(idx!==-1){state.reminders[idx]={...state.reminders[idx],name,disease,notes,freq:currentFreq,times,color:currentColor,medType};showToast(`${name} updated`,'success');}
+  }else{
+    state.reminders.push({id:Date.now().toString(),name,disease,notes,freq:currentFreq,times,color:currentColor,medType,created:new Date().toISOString()});
+    showToast(`${name} added!`,'success','💊');
+  }
+  saveState();closeModal();renderMedCards();updateSummary();
+}
+function deleteMedication(id){
+  const rem=state.reminders.find(r=>r.id===id);
+  if(!rem||!confirm(`Delete "${rem.name}"?`))return;
+  state.reminders=state.reminders.filter(r=>r.id!==id);
+  if(state.takenDoses)delete state.takenDoses[id];
+  saveState();renderMedCards();updateSummary();showToast(`${rem.name} removed`,'info');
+}
+
+/* ═════════════════════════════
+   DOSE TRACKING
+═════════════════════════════ */
+function toggleDose(remId,doseIdx){
+  if(!state.takenDoses)state.takenDoses={};
+  if(!state.takenDoses[remId])state.takenDoses[remId]=[];
+  const arr=state.takenDoses[remId],idx=arr.indexOf(doseIdx);
+  if(idx===-1){arr.push(doseIdx);showToast('Dose marked as taken ✅','success');vibrate([100,50,100]);incrementStreak();}
+  else arr.splice(idx,1);
+  saveState();renderMedCards();updateSummary();
+}
+function isDoseTaken(remId,doseIdx){return state.takenDoses?.[remId]?.includes(doseIdx)||false;}
+
+/* ═════════════════════════════
+   RENDER MED CARDS
+═════════════════════════════ */
+function renderMedCards(){
+  const container=document.getElementById('med-cards-container'),empty=document.getElementById('empty-state');
+  if(state.reminders.length===0){container.innerHTML='';container.appendChild(empty);return;}
+  const sorted=[...state.reminders].sort((a,b)=>(a.times[0]||'').localeCompare(b.times[0]||''));
+  container.innerHTML=sorted.map(rem=>{
+    const color=rem.color||'blue',icon=ICONS[color]||'💊';
+    const typeKey=rem.medType||'allopathy',typeInfo=MED_TYPE_LABELS[typeKey]||MED_TYPE_LABELS.allopathy;
+    const doseLabels=rem.freq===1?['Once']:rem.freq===2?['Morning','Evening']:['Morning','Noon','Evening'];
+    const doseButtons=Array.from({length:rem.freq},(_,i)=>{
+      const taken=isDoseTaken(rem.id,i);
+      return `<button class="dose-btn ${taken?'taken':''}" onclick="toggleDose('${rem.id}',${i})">
+        <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        ${doseLabels[i]} · ${formatTime(rem.times[i]||'')}
+      </button>`;
+    }).join('');
+    const timeBadges=rem.times.map(t=>`<span class="med-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${formatTime(t)}</span>`).join('');
+    return `<div class="med-card">
+      <div class="med-card-top">
+        <div class="med-icon-wrap ${color}">${icon}</div>
+        <div class="med-info">
+          <div class="med-name">${escHtml(rem.name)}</div>
+          <div class="med-meta-row">
+            <span class="med-disease">${escHtml(rem.disease||'General')}</span>
+            <span class="med-type-badge ${typeKey}">${typeInfo.emoji} ${typeInfo.label}</span>
+          </div>
+          <div class="med-time-row">${timeBadges}</div>
+          ${rem.notes?`<div class="text-sm mt-8">${escHtml(rem.notes)}</div>`:''}
+        </div>
+        <div class="med-actions">
+          <button class="med-action-btn edit" onclick="openAddModal('${rem.id}')" title="Edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="med-action-btn delete" onclick="deleteMedication('${rem.id}')" title="Delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="med-card-doses">${doseButtons}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('meds-count-badge').textContent=state.reminders.length;
+}
+function updateSummary(){
+  document.getElementById('total-meds').textContent=state.reminders.length;
+  let taken=0;state.reminders.forEach(r=>{taken+=(state.takenDoses?.[r.id]?.length||0);});
+  document.getElementById('taken-today').textContent=taken;
+}
+
+/* ═════════════════════════════
+   PROFILE
+═════════════════════════════ */
+function loadProfileUI(){
+  const p=state.profile;
+  document.getElementById('p-name').value=p.name||'';
+  document.getElementById('p-height').value=p.height||'';
+  document.getElementById('p-weight').value=p.weight||'';
+  document.getElementById('p-blood').value=p.blood||'';
+  document.getElementById('p-allergies').value=p.allergies||'';
+  document.getElementById('p-conditions').value=p.conditions||'';
+  updateProfileDisplay();calcBMI();syncRingtoneUI();
+}
+function saveProfile(){
+  state.profile={
+    name:document.getElementById('p-name').value,
+    height:document.getElementById('p-height').value,
+    weight:document.getElementById('p-weight').value,
+    blood:document.getElementById('p-blood').value,
+    allergies:document.getElementById('p-allergies').value,
+    conditions:document.getElementById('p-conditions').value,
+    ringtone:state.profile.ringtone||'beep'
+  };
+  saveState();updateProfileDisplay();
+}
+function updateProfileDisplay(){
+  const p=state.profile;
+  document.getElementById('profile-display-name').textContent=p.name||'Your Name';
+  const sub=[p.blood,p.height?p.height+'cm':'',p.weight?p.weight+'kg':''].filter(Boolean).join(' · ');
+  document.getElementById('profile-display-sub').textContent=sub||'Complete your Medical ID';
+  document.getElementById('vital-blood').textContent=p.blood||'—';
+  document.getElementById('vital-hw').textContent=(p.height&&p.weight)?`${p.height}/${p.weight}`:'—';
+}
+function calcBMI(){
+  const h=parseFloat(document.getElementById('p-height').value);
+  const w=parseFloat(document.getElementById('p-weight').value);
+  const valEl=document.getElementById('bmi-value'),statEl=document.getElementById('bmi-status');
+  const vitalBmi=document.getElementById('vital-bmi'),vitalBadge=document.getElementById('vital-bmi-badge');
+  if(!h||!w||h<50||w<10){
+    valEl.textContent='—';statEl.textContent='Enter ht & wt';statEl.className='bmi-status-pill normal';
+    vitalBmi.textContent='—';vitalBadge.style.display='none';return;
+  }
+  const bmi=w/((h/100)**2);
+  valEl.textContent=bmi.toFixed(1);vitalBmi.textContent=bmi.toFixed(1);
+  let status,cls;
+  if(bmi<18.5){status='Underweight';cls='underweight';}
+  else if(bmi<25){status='Normal';cls='normal';}
+  else if(bmi<30){status='Overweight';cls='overweight';}
+  else{status='Obese';cls='obese';}
+  statEl.textContent=status;statEl.className=`bmi-status-pill ${cls}`;
+  vitalBadge.textContent=status;vitalBadge.className=`vital-bmi-badge ${cls}`;vitalBadge.style.display='';
+}
+function selectRingtone(type){state.profile.ringtone=type;saveState();syncRingtoneUI();}
+function syncRingtoneUI(){
+  const r=state.profile.ringtone||'beep';
+  ['beep','pulse','urgent'].forEach(t=>document.getElementById(`ropt-${t}`)?.classList.toggle('selected',t===r));
+}
+function shareProfile(){
+  const p=state.profile;
+  const bmi=(()=>{const h=parseFloat(p.height),w=parseFloat(p.weight);return(h&&w)?(w/((h/100)**2)).toFixed(1):'N/A';})();
+  const meds=state.reminders.map(r=>`• ${r.name} (${r.disease||'General'}) — ${r.freq}x/day`).join('\n')||'None';
+  const text=`🏥 MedVibe Medical ID\n━━━━━━━━━━━━━━━\n👤 ${p.name||'N/A'}\n🩸 Blood: ${p.blood||'N/A'}\n📏 ${p.height?p.height+'cm':'—'} / ⚖️ ${p.weight?p.weight+'kg':'—'}\n📊 BMI: ${bmi}\n\n⚠️ Allergies:\n${p.allergies||'None'}\n\n🏷️ Conditions:\n${p.conditions||'None'}\n\n💊 Medications:\n${meds}\n\nGenerated by MedVibe`;
+  if(navigator.share){navigator.share({title:'My Medical ID — MedVibe',text}).catch(()=>{});}
+  else{navigator.clipboard?.writeText(text).then(()=>showToast('Copied to clipboard!','success')).catch(()=>showToast('Share not supported','error'));}
+}
+
+/* ═════════════════════════════
+   SOS ALERT  (NEW — Feature 1)
+═════════════════════════════ */
+function sendSosAlert(){
+  const p=state.profile;
+  const name=p.name||'Unknown Patient';
+  const blood=p.blood||'Unknown';
+  const medList=state.reminders.map(r=>`  • ${r.name}${r.disease?' ('+r.disease+')':''} — ${r.freq}x/day`).join('\n')||'  None recorded';
+  const allergies=p.allergies||'None known';
+  const conditions=p.conditions||'None known';
+  const message=`🚨 MEDICAL EMERGENCY SOS 🚨\n\n👤 Patient: ${name}\n🩸 Blood Group: ${blood}\n\n💊 Active Medications:\n${medList}\n\n⚠️ Allergies: ${allergies}\n🏷️ Conditions: ${conditions}\n\n📱 Sent via MedVibe Health Tracker`;
+  const url='https://wa.me/?text='+encodeURIComponent(message);
+  window.open(url,'_blank');
+  showToast('Opening WhatsApp SOS…','alarm','🚨');
+}
+
+/* ═════════════════════════════
+   PRESCRIPTION SCAN INTERCEPT
+═════════════════════════════ */
+function interceptScan(e,source){
+  const f=e.target.files[0];
+  if(!f)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    pendingRxDataURL=ev.target.result;
+    e.target.value='';
+    document.getElementById('rx-doc-name').value='';
+    document.getElementById('rx-notes-input').value='';
+    document.getElementById('rx-meta-modal').classList.add('open');
+  };
+  reader.readAsDataURL(f);
+}
+function cancelRxMeta(){
+  pendingRxDataURL=null;
+  document.getElementById('rx-meta-modal').classList.remove('open');
+}
+function confirmRxMeta(){
+  const docName=document.getElementById('rx-doc-name').value.trim();
+  if(!docName){showToast('Doctor / Hospital name is required','error');return;}
+  const notes=document.getElementById('rx-notes-input').value.trim();
+  const id=Date.now().toString();
+  state.prescriptions.unshift({id,docName,notes,timestamp:Date.now()});
+  try{localStorage.setItem(`medvibe_rx_${id}`,pendingRxDataURL);}
+  catch(e){showToast('Storage full — delete old prescriptions','error');pendingRxDataURL=null;cancelRxMeta();return;}
+  pendingRxDataURL=null;
+  saveState();
+  document.getElementById('rx-meta-modal').classList.remove('open');
+  renderVault();
+  showToast(`Prescription from ${docName} saved ✅`,'success','📋');
+}
+document.getElementById('rx-meta-modal').addEventListener('click',function(e){if(e.target===this)cancelRxMeta();});
+
+/* ═════════════════════════════
+   PRESCRIPTION VAULT
+═════════════════════════════ */
+function renderVault(){
+  const gallery=document.getElementById('vault-gallery'),empty=document.getElementById('vault-empty');
+  const list=state.prescriptions||[];
+  if(list.length===0){gallery.innerHTML='';gallery.appendChild(empty);return;}
+  gallery.innerHTML=list.map(rx=>{
+    let imgSrc='';try{imgSrc=localStorage.getItem(`medvibe_rx_${rx.id}`)||'';}catch(e){}
+    return `<div class="vault-thumb" onclick="openRxView('${rx.id}')">
+      ${imgSrc?`<img class="vault-thumb-img" src="${imgSrc}" alt="Prescription">`:'<div class="vault-thumb-img" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--bg3)">📋</div>'}
+      <div class="vault-thumb-meta">
+        <span class="vault-thumb-name">${escHtml(truncate(rx.docName,14))}</span>
+        <span class="vault-thumb-date">${fmtDate(rx.timestamp)}</span>
+      </div>
+      <button class="vault-thumb-delete" onclick="event.stopPropagation();deleteRx('${rx.id}')" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+function deleteRx(id){
+  state.prescriptions=state.prescriptions.filter(r=>r.id!==id);
+  try{localStorage.removeItem(`medvibe_rx_${id}`);}catch(e){}
+  saveState();renderVault();showToast('Prescription deleted','info');
+}
+function openRxView(id){
+  const rx=state.prescriptions.find(r=>r.id===id);
+  if(!rx)return;
+  let imgSrc='';try{imgSrc=localStorage.getItem(`medvibe_rx_${id}`)||'';}catch(e){}
+  document.getElementById('rx-view-img').src=imgSrc;
+  document.getElementById('rx-view-title').textContent='Prescription';
+  document.getElementById('rx-view-doc').textContent=rx.docName;
+  document.getElementById('rx-view-date').textContent=fmtDate(rx.timestamp);
+  const notesWrap=document.getElementById('rx-notes-wrap');
+  const notesText=document.getElementById('rx-view-notes');
+  if(rx.notes){notesText.textContent=rx.notes;notesWrap.style.display='';}
+  else{notesWrap.style.display='none';}
+  prevPage='profile';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-rx-view').classList.add('active');
+}
+function closeRxView(){switchTab('profile');}
+
+/* ═════════════════════════════
+   CONTACTS
+═════════════════════════════ */
+const EMERGENCY_SERVICES=[
+  {id:'emg-ambulance',name:'Ambulance',phone:'108',altPhone:'102',specialty:'Emergency Medical Service',avatarClass:'emergency',icon:'🚑'},
+  {id:'emg-police',name:'Police',phone:'100',specialty:'Law Enforcement',avatarClass:'police',icon:'👮'},
+  {id:'emg-fire',name:'Fire Brigade',phone:'101',specialty:'Fire & Rescue Services',avatarClass:'fire',icon:'🚒'},
+  {id:'emg-disaster',name:'National Disaster',phone:'108',specialty:'National Disaster Management',avatarClass:'other-em',icon:'🆘'},
+  {id:'emg-women',name:"Women's Helpline",phone:'1091',specialty:'Safety & Emergency Helpline',avatarClass:'other-em',icon:'🆘'},
+  {id:'emg-child',name:'Childline',phone:'1098',specialty:'Child Protection Services',avatarClass:'other-em',icon:'👶'},
+];
+function openContactModal(id=null){
+  editingContactId=id;
+  const titleEl=document.getElementById('contact-modal-title');
+  document.getElementById('c-name').value='';
+  document.getElementById('c-phone').value='';
+  document.getElementById('c-specialty').value='';
+  if(id){
+    const c=state.contacts.find(x=>x.id===id);
+    if(c){document.getElementById('c-name').value=c.name;document.getElementById('c-phone').value=c.phone;document.getElementById('c-specialty').value=c.specialty||'';}
+    titleEl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit Contact`;
+  }else{
+    titleEl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Add Doctor`;
+  }
+  document.getElementById('contact-modal').classList.add('open');
+}
+function closeContactModal(){document.getElementById('contact-modal').classList.remove('open');editingContactId=null;}
+document.getElementById('contact-modal').addEventListener('click',function(e){if(e.target===this)closeContactModal();});
+function saveContact(){
+  const name=document.getElementById('c-name').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  const specialty=document.getElementById('c-specialty').value.trim();
+  if(!name){showToast('Doctor name is required','error');return;}
+  if(!phone){showToast('Phone number is required','error');return;}
+  if(editingContactId){
+    const idx=state.contacts.findIndex(c=>c.id===editingContactId);
+    if(idx!==-1){state.contacts[idx]={...state.contacts[idx],name,phone,specialty};showToast(`${name} updated`,'success');}
+  }else{
+    state.contacts.push({id:Date.now().toString(),name,phone,specialty});
+    showToast(`${name} added`,'success','👨‍⚕️');
+  }
+  saveState();closeContactModal();renderContacts();
+  document.getElementById('contacts-count-badge').textContent=state.contacts.length;
+}
+function deleteContact(id){
+  const c=state.contacts.find(x=>x.id===id);
+  if(!c||!confirm(`Remove ${c.name} from contacts?`))return;
+  state.contacts=state.contacts.filter(x=>x.id!==id);
+  saveState();renderContacts();
+  document.getElementById('contacts-count-badge').textContent=state.contacts.length;
+  showToast(`${c.name} removed`,'info');
+}
+function renderContacts(filter=''){
+  const fl=filter.toLowerCase();
+  const PHONE_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6 6l1.27-.89a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+  const EDIT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+  const DEL_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+
+  /* My Doctors */
+  const docList=document.getElementById('doctors-list');
+  const docEmpty=document.getElementById('doctors-empty');
+  const filtered=(state.contacts||[]).filter(c=>
+    c.name.toLowerCase().includes(fl)||(c.specialty||'').toLowerCase().includes(fl)||c.phone.includes(fl)
+  );
+  if(filtered.length===0){docList.innerHTML='';docList.appendChild(docEmpty);}
+  else{
+    docList.innerHTML=filtered.map(c=>`
+      <div class="contact-card" id="ccard-${c.id}">
+        <div class="contact-card-main" onclick="toggleContactSheet('${c.id}')">
+          <div class="contact-avatar doctor">👨‍⚕️</div>
+          <div class="contact-info">
+            <div class="contact-name">${escHtml(c.name)}</div>
+            <div class="contact-specialty">${escHtml(c.specialty||'Doctor')}</div>
+            <div class="contact-phone">${PHONE_SVG}${escHtml(c.phone)}</div>
+          </div>
+          <div class="contact-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
+        <div class="contact-actions-sheet">
+          <a class="contact-action call" href="tel:${encodeURIComponent(c.phone.replace(/\s/g,''))}">${PHONE_SVG} Call</a>
+          <button class="contact-action edit-a" onclick="event.stopPropagation();openContactModal('${c.id}')">${EDIT_SVG} Edit</button>
+          <button class="contact-action del-a" onclick="event.stopPropagation();deleteContact('${c.id}')">${DEL_SVG} Delete</button>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('contacts-count-badge').textContent=state.contacts.length;
+
+  /* Emergency Services */
+  const emgList=document.getElementById('emergency-list');
+  const emgFiltered=EMERGENCY_SERVICES.filter(s=>
+    s.name.toLowerCase().includes(fl)||s.specialty.toLowerCase().includes(fl)||s.phone.includes(fl)
+  );
+  emgList.innerHTML=emgFiltered.map(s=>{
+    const altBtn=s.altPhone?`<a class="emg-call-pill" href="tel:${s.altPhone}">${PHONE_SVG}${s.altPhone}</a>`:'';
+    return `<div class="contact-card">
+      <div class="contact-card-main" style="cursor:default">
+        <div class="contact-avatar ${s.avatarClass}">${s.icon}</div>
+        <div class="contact-info">
+          <div class="contact-name">${escHtml(s.name)}</div>
+          <div class="contact-specialty">${escHtml(s.specialty)}</div>
+        </div>
+        <a class="emg-call-pill" href="tel:${s.phone}">${PHONE_SVG}${s.phone}</a>
+        ${altBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleContactSheet(id){document.getElementById(`ccard-${id}`)?.classList.toggle('expanded');}
+function filterContacts(){renderContacts(document.getElementById('contacts-search').value);}
+
+/* ═════════════════════════════
+   ALARM ENGINE
+═════════════════════════════ */
+function startAlarmEngine(){
+  if(alarmInterval)clearInterval(alarmInterval);
+  checkAlarms();
+  alarmInterval=setInterval(checkAlarms,60000);
+}
+function checkAlarms(){
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+  const timeStr=`${hh}:${mm}`;
+  if(hh==='00'&&mm==='00'){state.takenDoses={};saveState();renderMedCards();updateSummary();showToast('New day! Doses reset 🌅','info');return;}
+  state.reminders.forEach(rem=>{rem.times.forEach((t,i)=>{if(t===timeStr&&!isDoseTaken(rem.id,i))triggerAlarm(rem,i);});});
+}
+function triggerAlarm(rem,doseIdx){
+  currentAlarmReminder={rem,doseIdx};
+  playBeep(state.profile.ringtone||'beep');
+  vibrate([400,200,400,200,400]);
+  document.getElementById('alarm-med-name').textContent=rem.name;
+  document.getElementById('alarm-med-info').textContent=`${rem.disease||'Medication'} — ${rem.freq===1?'Daily dose':`Dose ${doseIdx+1} of ${rem.freq}`}`;
+  document.getElementById('alarm-overlay').classList.add('open');
+  showToast(`⏰ Time for ${rem.name}!`,'alarm');
+}
+function dismissAlarm(){
+  if(currentAlarmReminder){const{rem,doseIdx}=currentAlarmReminder;toggleDose(rem.id,doseIdx);currentAlarmReminder=null;}
+  document.getElementById('alarm-overlay').classList.remove('open');
+}
+
+/* ═════════════════════════════
+   MEDICINE DICTIONARY (22 entries)
+═════════════════════════════ */
+const MEDICINES=[
+  /* ── Original 12 ── */
+  {name:'Paracetamol (Acetaminophen)',icon:'🌡️',category:'Analgesic / Antipyretic',uses:'Relief of mild to moderate pain (headache, toothache, backache) and reduction of fever. One of the safest OTC pain relievers when used as directed.',dosage:'Adults: 500–1000 mg every 4–6 hours (max 4 g/day).',sideEffects:'Rare at normal doses. Overdose causes severe liver damage. Avoid alcohol.',tags:['Pain Relief','Fever','OTC'],warnTags:['Liver Risk (overdose)']},
+  {name:'Ibuprofen',icon:'💊',category:'NSAID / Anti-inflammatory',uses:'Relieves pain, reduces fever, and decreases inflammation. Used for headaches, muscle pain, arthritis, menstrual cramps, and dental pain.',dosage:'Adults: 200–400 mg every 4–6 hours with food (max 1200 mg OTC/day).',sideEffects:'Stomach upset, nausea, heartburn. Long-term use may affect kidneys and cardiovascular risk.',tags:['Anti-inflammatory','Pain Relief','Fever','OTC'],warnTags:['GI Risk','Kidney Risk (long-term)']},
+  {name:'Amoxicillin',icon:'🧬',category:'Antibiotic (Penicillin class)',uses:'Treats bacterial infections including ear, nose, throat, urinary tract, skin, and lower respiratory infections.',dosage:'Adults: 250–500 mg three times daily (prescription only).',sideEffects:'Diarrhea, nausea, rash. Anaphylaxis in penicillin-allergic patients.',tags:['Antibiotic','Prescription Only'],warnTags:['Allergy Risk','Penicillin class']},
+  {name:'Metformin',icon:'💉',category:'Anti-diabetic (Biguanide)',uses:'First-line for type 2 diabetes. Lowers blood glucose by reducing liver glucose production and improving insulin sensitivity.',dosage:'Initially 500 mg twice daily with meals (prescription only).',sideEffects:'Nausea, diarrhea, stomach upset. Rare: lactic acidosis. Avoid in kidney impairment.',tags:['Diabetes','Prescription Only'],warnTags:['Kidney monitoring required']},
+  {name:'Atorvastatin (Lipitor)',icon:'❤️',category:'Statin / Cholesterol-lowering',uses:'Lowers LDL cholesterol and triglycerides to reduce risk of heart disease, stroke, and heart attacks.',dosage:'10–80 mg once daily (evening preferred). Prescription only.',sideEffects:'Muscle pain (myopathy), liver enzyme elevation, headache.',tags:['Cholesterol','Cardiovascular','Prescription Only'],warnTags:['Muscle Pain Risk','Liver monitoring']},
+  {name:'Omeprazole',icon:'🫁',category:'Proton Pump Inhibitor (PPI)',uses:'Treats GERD, acid reflux, stomach ulcers, and excess stomach acid conditions.',dosage:'20 mg once daily before a meal (OTC); 20–40 mg prescription.',sideEffects:'Headache, diarrhea, nausea. Long-term may cause magnesium/B12 deficiency.',tags:['Acid Reflux','Ulcers','OTC','Prescription'],warnTags:['Long-term use caution']},
+  {name:'Amlodipine',icon:'🫀',category:'Calcium Channel Blocker',uses:'Treats hypertension (high blood pressure) and angina. Relaxes blood vessels for easier heart pumping.',dosage:'2.5–10 mg once daily. Prescription only.',sideEffects:'Swelling in ankles/feet, flushing, dizziness, fatigue.',tags:['Blood Pressure','Angina','Prescription Only'],warnTags:['Ankle swelling common']},
+  {name:'Cetirizine (Zyrtec)',icon:'🤧',category:'Antihistamine (2nd generation)',uses:'Treats allergic rhinitis (hay fever), hives, and chronic urticaria. Less sedating than first-generation antihistamines.',dosage:'Adults: 10 mg once daily. OTC available.',sideEffects:'Drowsiness (less than older antihistamines), dry mouth, fatigue, headache.',tags:['Allergies','Antihistamine','OTC'],warnTags:['May cause drowsiness']},
+  {name:'Salbutamol (Albuterol)',icon:'💨',category:'Bronchodilator (Short-acting Beta-2)',uses:'Quick-relief inhaler for asthma and COPD. Relaxes bronchial muscles to open airways.',dosage:'1–2 puffs (100 mcg each) every 4–6 hours as needed.',sideEffects:'Tremor, increased heart rate, headache, nervousness.',tags:['Asthma','COPD','Inhaler','Prescription Only'],warnTags:['Overuse risk','Tremors']},
+  {name:'Sertraline (Zoloft)',icon:'🧠',category:'SSRI Antidepressant',uses:'Treats major depressive disorder, panic disorder, OCD, PTSD, and social anxiety.',dosage:'50–200 mg once daily. Prescription only.',sideEffects:'Nausea (initial), insomnia or drowsiness, dry mouth, decreased libido.',tags:['Depression','Anxiety','Prescription Only'],warnTags:['Do not stop abruptly']},
+  {name:'Azithromycin (Z-Pack)',icon:'🔬',category:'Antibiotic (Macrolide)',uses:'Treats respiratory infections, STIs, skin infections, and atypical pneumonias.',dosage:'500 mg day 1, then 250 mg days 2–5. Prescription only.',sideEffects:'Nausea, diarrhea, stomach pain. Rare: QT interval prolongation.',tags:['Antibiotic','Prescription Only'],warnTags:['Cardiac monitoring in high-risk patients']},
+  {name:'Vitamin D3 (Cholecalciferol)',icon:'☀️',category:'Vitamin / Supplement',uses:'Treats Vitamin D deficiency. Supports bone health, immune function, and muscle function.',dosage:'1000–4000 IU daily (supplement).',sideEffects:'Generally safe. Toxicity at very high doses: hypercalcemia, nausea.',tags:['Supplement','Bone Health','OTC'],warnTags:['Toxicity with megadoses']},
+
+  /* ── 10 New Medicines (Feature 3) ── */
+  {name:'Pantoprazole',icon:'🛡️',category:'Proton Pump Inhibitor (PPI)',uses:'Treats GERD, erosive esophagitis, and conditions of excess stomach acid including Zollinger-Ellison syndrome. Widely prescribed before meals to protect the stomach lining.',dosage:'40 mg once daily before breakfast (prescription); OTC 20 mg available in some markets.',sideEffects:'Headache, diarrhea, nausea, flatulence. Long-term use may lower magnesium and vitamin B12 levels.',tags:['Acid Reflux','Ulcers','Prescription','OTC'],warnTags:['Long-term use caution','Magnesium levels']},
+  {name:'Montelukast (Singulair)',icon:'🌬️',category:'Leukotriene Receptor Antagonist',uses:'Prevents asthma symptoms and treats seasonal allergic rhinitis. Taken once daily, often in the evening. Also used for exercise-induced bronchoconstriction.',dosage:'Adults: 10 mg once daily in the evening. Prescription only.',sideEffects:'Headache, abdominal pain, diarrhea. Rare but serious: neuropsychiatric events (mood changes, depression).',tags:['Asthma','Allergies','Prescription Only'],warnTags:['Neuropsychiatric risk — monitor mood']},
+  {name:'Rosuvastatin (Crestor)',icon:'💓',category:'Statin / Cholesterol-lowering',uses:'Lowers LDL ("bad") cholesterol and triglycerides; raises HDL ("good") cholesterol. Reduces risk of heart attack and stroke in adults with high cholesterol.',dosage:'5–40 mg once daily (any time of day). Prescription only.',sideEffects:'Muscle pain or weakness, headache, abdominal pain. Rare: severe myopathy or rhabdomyolysis.',tags:['Cholesterol','Cardiovascular','Prescription Only'],warnTags:['Muscle Pain Risk','Avoid grapefruit juice']},
+  {name:'Telmisartan',icon:'🩺',category:'ARB / Antihypertensive',uses:'Treats high blood pressure (hypertension) and reduces cardiovascular risk in patients unable to tolerate ACE inhibitors. Works by blocking angiotensin II receptors to relax blood vessels.',dosage:'20–80 mg once daily. Prescription only.',sideEffects:'Dizziness, back pain, sinus congestion. Avoid in pregnancy. Monitor kidney function and potassium levels.',tags:['Blood Pressure','Cardiovascular','Prescription Only'],warnTags:['Avoid in pregnancy','Potassium monitoring']},
+  {name:'Levothyroxine (Synthroid)',icon:'🦋',category:'Thyroid Hormone Replacement',uses:'Treats hypothyroidism (underactive thyroid) by replacing or supplementing the thyroid hormone thyroxine. Must be taken on an empty stomach, ideally 30–60 minutes before breakfast.',dosage:'Starting dose 25–50 mcg/day; adjusted based on TSH blood tests. Prescription only.',sideEffects:'At correct dose: minimal. Overdose symptoms: rapid heartbeat, weight loss, insomnia, tremors.',tags:['Thyroid','Prescription Only'],warnTags:['Take on empty stomach','Regular TSH monitoring']},
+  {name:'Dolo 650 (Paracetamol 650mg)',icon:'🌡️',category:'Analgesic / Antipyretic',uses:'A higher-dose form of paracetamol widely used in India for moderate fever and pain relief, particularly for COVID-19 symptom management and post-vaccination fever.',dosage:'Adults: 650 mg every 4–6 hours as needed (max 4 g/day).',sideEffects:'Rare at normal doses. Overdose causes severe liver damage. Avoid with alcohol.',tags:['Fever','Pain Relief','OTC'],warnTags:['Liver Risk (overdose)','Do not combine with other paracetamol products']},
+  {name:'Amoxicillin + Clavulanate (Augmentin)',icon:'🧬',category:'Antibiotic (Penicillin + Beta-lactamase inhibitor)',uses:'Broad-spectrum antibiotic treating infections resistant to plain amoxicillin: sinusitis, pneumonia, ear infections, UTIs, and skin infections caused by beta-lactamase-producing bacteria.',dosage:'Adults: 500/125 mg or 875/125 mg twice daily with food. Prescription only.',sideEffects:'Diarrhea, nausea, rash. Higher rate of GI side effects than plain amoxicillin.',tags:['Antibiotic','Prescription Only'],warnTags:['Allergy Risk — Penicillin class','Take with food']},
+  {name:'Vitamin B-Complex',icon:'🌟',category:'Vitamin / Supplement',uses:'Combination of essential B vitamins (B1, B2, B3, B5, B6, B7, B9, B12). Supports energy metabolism, nervous system function, red blood cell production, and reduces fatigue.',dosage:'1 tablet daily with food (OTC). Higher doses for deficiency under medical supervision.',sideEffects:'Generally very safe. High-dose B6 may cause nerve damage. Urine may turn bright yellow (harmless).',tags:['Supplement','Energy','Nerve Health','OTC'],warnTags:['High-dose B6 neuropathy risk']},
+  {name:'Aspirin (Acetylsalicylic Acid)',icon:'❤️‍🩹',category:'NSAID / Antiplatelet / Analgesic',uses:'Low-dose (75–100 mg): daily antiplatelet to prevent heart attacks and strokes. Standard dose (325–650 mg): treats pain, fever, and inflammation. Not for children under 16 (Reye syndrome risk).',dosage:'Antiplatelet: 75–100 mg once daily. Pain/fever: 300–650 mg every 4–6 hours (max 4 g/day).',sideEffects:'Stomach irritation, GI bleeding, tinnitus at high doses. Increased bleeding risk.',tags:['Cardiovascular','Pain Relief','Fever','OTC'],warnTags:['GI Bleeding Risk','Not for children under 16','Avoid before surgery']},
+  {name:'Losartan (Cozaar)',icon:'🫀',category:'ARB / Antihypertensive',uses:'Treats hypertension and heart failure; protects kidneys in diabetic patients with type 2 diabetes. Blocks angiotensin II to lower blood pressure and reduce strain on the heart.',dosage:'25–100 mg once daily. Prescription only.',sideEffects:'Dizziness, hyperkalemia (high potassium), kidney function changes. Avoid in pregnancy.',tags:['Blood Pressure','Heart Failure','Diabetes Kidney Protection','Prescription Only'],warnTags:['Avoid in pregnancy','Monitor potassium & kidney function']},
+];
+
+function renderDictionary(filter=''){
+  const list=document.getElementById('dict-list'),fl=filter.toLowerCase();
+  const filtered=MEDICINES.filter(m=>m.name.toLowerCase().includes(fl)||m.category.toLowerCase().includes(fl)||m.uses.toLowerCase().includes(fl));
+  list.innerHTML=filtered.length?filtered.map((m,i)=>`
+    <div class="dict-card" id="dict-${i}">
+      <div class="dict-card-header" onclick="toggleDict(${i})">
+        <div class="dict-med-icon">${m.icon}</div>
+        <div class="dict-med-info"><div class="dict-med-name">${escHtml(m.name)}</div><div class="dict-med-cat">${escHtml(m.category)}</div></div>
+        <div class="dict-expand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="dict-card-body">
+        <div class="dict-section"><div class="dict-section-label">Uses</div><div class="dict-section-content">${escHtml(m.uses)}</div></div>
+        <div class="dict-section"><div class="dict-section-label">Standard Dosage</div><div class="dict-section-content">${escHtml(m.dosage)}</div></div>
+        <div class="dict-section"><div class="dict-section-label">Side Effects</div><div class="dict-section-content">${escHtml(m.sideEffects)}</div></div>
+        <div class="dict-section" style="margin-top:10px">${m.tags.map(t=>`<span class="dict-tag">${t}</span>`).join('')}${m.warnTags.map(t=>`<span class="dict-tag warn">⚠️ ${t}</span>`).join('')}</div>
+      </div>
+    </div>`).join(''):`<div class="empty-state"><div class="e-icon">🔍</div><div class="e-title">No Results</div><div class="e-sub">Try a different search term</div></div>`;
+}
+function filterDict(){renderDictionary(document.getElementById('dict-search').value);}
+function toggleDict(i){document.getElementById(`dict-${i}`)?.classList.toggle('expanded');}
+
+/* ═════════════════════════════
+   CLEAR DATA
+═════════════════════════════ */
+function clearAllData(){
+  if(!confirm('Clear ALL data? This will delete everything permanently.'))return;
+  (state.prescriptions||[]).forEach(rx=>{try{localStorage.removeItem(`medvibe_rx_${rx.id}`);}catch(e){}});
+  localStorage.removeItem('medvibe_state');
+  state={reminders:[],profile:{name:'',height:'',weight:'',blood:'',allergies:'',conditions:'',ringtone:'beep'},theme:'light',streak:0,lastStreakDate:'',takenDoses:{},prescriptions:[],contacts:[]};
+  applyTheme('light');loadProfileUI();renderMedCards();updateSummary();updateStreakDisplay();renderVault();renderContacts();
+  showToast('All data cleared','info');
+}
+
+/* ═════════════════════════════
+   INIT
+═════════════════════════════ */
+function init(){
+  loadState();
+  applyTheme(state.theme||'light');
+  renderMedCards();updateSummary();updateStreakDisplay();
+  renderDictionary();loadProfileUI();renderVault();renderContacts();
+  startAlarmEngine();
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredInstall=e;});
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
